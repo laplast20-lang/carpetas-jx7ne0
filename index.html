@@ -1,0 +1,191 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Carpetas"><meta name="theme-color" content="#0b0b0d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<title>Mis Carpetas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>html{background:#0b0b0d}
+/* Todo oscuro. Fondo: foto de la ciudad con velo oscuro. Carpetas: parte de atrás oscura con papeles y vidrio esmerilado delante. Cuadrícula adaptativa: 3 columnas por 4 filas en el teléfono. */
+:root{--ink:#F2F3F5;--soft:#A5A8B0;--font:"Inter",system-ui,sans-serif;color-scheme:dark;--line:rgba(255,255,255,.16);--pill:rgba(20,21,24,.72);--accent:#E9EAEE}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b0b0d;color:var(--ink);font-family:var(--font);overflow:hidden;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--bg,#0b0b0d)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,8,10,.72),rgba(8,8,10,.55) 45%,rgba(8,8,10,.82))}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+.app{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.top{display:flex;gap:10px;align-items:center;flex:none}
+.sr{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:999px;background:var(--pill);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.sr input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px}
+.sr input::placeholder{color:var(--soft)}
+.sr svg{flex:none;opacity:.8}
+.ib{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--pill);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ib:active{transform:scale(.95)}
+.grid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 0 90px;display:grid;grid-template-columns:repeat(var(--cols,3),1fr);align-content:start;justify-items:center;row-gap:var(--gap,14px);-webkit-overflow-scrolling:touch}
+.cell{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.cell:active .fold{transform:scale(.96)}
+.cell .lb{max-width:100%;font-size:13px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.cell .ct{font-size:11px;color:var(--soft);margin-top:-4px}
+/* ===== la carpeta ===== */
+.fold{position:relative;width:var(--fw,100px);aspect-ratio:300/230;transition:transform .15s;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.fold .bk,.fold .fr{position:absolute;inset:0}
+.fold .bk{clip-path:url(#kBack);background:var(--fondo,#18181b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fold .bk:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 30%,rgba(0,0,0,.25))}
+.fold .pp{position:absolute;background:linear-gradient(180deg,#fff,#EDEDF0);border-radius:7%/9%;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.fold .pp i{position:absolute;left:12%;right:12%;height:7%;border-radius:99px;background:#D0D0D6}
+.fold .pp i:nth-child(1){top:14%}.fold .pp i:nth-child(2){top:34%;right:30%}.fold .pp i:nth-child(3){top:54%}
+.fold .fr{clip-path:url(#kFront);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(225,225,230,.5) 45%,rgba(90,90,98,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.fold .fr:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.28))}
+.fold .tint{position:absolute;inset:0;clip-path:url(#kFront);background:var(--fondo);opacity:.38;mix-blend-mode:multiply}
+/* ===== botones y hojas ===== */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:linear-gradient(160deg,#4a4b52,#17171a);color:#fff;font-size:34px;line-height:1;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);z-index:20}
+.fab:active{transform:scale(.94)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1b1c20,#111114);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.sheet h2{margin:0;font-size:20px}
+.sh{display:flex;align-items:center;justify-content:space-between}
+.x{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.sheet input[type=text]{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font-size:16px}
+.sw{width:54px;height:54px;border-radius:14px;border:2px solid transparent;padding:0;cursor:pointer;background-size:cover;background-position:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sw[aria-pressed="true"]{border-color:#fff;outline:2px solid #6D7BFF;outline-offset:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:#111;border-color:var(--accent)}
+.btn{height:50px;border-radius:14px;border:0;background:var(--accent);color:#111;font-weight:700;font-size:16px;cursor:pointer}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.del{background:transparent;border:1px solid rgba(255,120,120,.5);color:#FF9A9A}
+.prev{display:flex;justify-content:center;padding:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.col{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--soft);font-weight:600}
+input[type=color]{width:54px;height:42px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:3px;cursor:pointer}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.page{position:fixed;inset:0;z-index:40;background:rgba(8,8,10,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 40px}
+.page .tp{display:flex;justify-content:space-between;gap:10px;max-width:560px;margin:0 auto}
+.page .big{display:flex;justify-content:center;margin:26px 0 10px}
+.page h1{text-align:center;margin:0;font-size:26px}
+.page .empty{max-width:560px;margin:24px auto 0;border:1.5px dashed var(--line);border-radius:22px;padding:30px 20px;text-align:center;color:var(--soft);line-height:1.5}
+.vacio{grid-column:1/-1;text-align:center;color:var(--soft);padding-top:40px}
+:focus-visible{outline:2px solid #8FA0FF;outline-offset:2px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <clipPath id="kBack" clipPathUnits="objectBoundingBox"><path transform="scale(0.0033333,0.0043478)" d="M20 8 H112 Q128 8 138 19 Q148 30 166 30 H280 Q298 30 298 48 V212 Q298 226 282 226 H18 Q2 226 2 210 V26 Q2 8 20 8 Z"/></clipPath>
+  <clipPath id="kFront" clipPathUnits="objectBoundingBox"><path transform="scale(0.0033333,0.0043478)" d="M16 62 H98 Q112 62 123 72 Q134 83 150 83 H282 Q298 83 296 101 L289 208 Q287 226 268 226 H30 Q12 226 10 208 L2 80 Q2 62 16 62 Z"/></clipPath>
+</defs></svg>
+<div class="app" id="app">
+  <div class="top">
+    <label class="sr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Buscar carpeta" autocomplete="off" aria-label="Buscar carpeta"></label>
+    <button class="ib" id="ajustes" type="button" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F2F3F5" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg></button>
+  </div>
+  <div class="grid" id="grid" aria-label="Carpetas"></div>
+</div>
+<button class="fab" id="mas" type="button" aria-label="Agregar carpeta">+</button>
+
+<div class="scrim" id="shEd" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTit">
+    <div class="sh"><h2 id="edTit">Nueva carpeta</h2><button class="x" id="edX" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="prev" id="edPrev"></div>
+    <div><div class="lbl">Nombre</div><input id="edNombre" type="text" maxlength="22" placeholder="Ej.: Bayper" aria-label="Nombre de la carpeta"></div>
+    <div><div class="lbl">Fondo de la carpeta</div><div class="chips" id="edFondos" role="group" aria-label="Fondo"></div></div>
+    <div><div class="lbl">Foto de tu teléfono</div>
+      <label class="btn sec" style="display:flex;align-items:center;justify-content:center;gap:8px">📷 Elegir foto de mi galería<input id="edFoto" type="file" accept="image/*" hidden></label>
+      <div style="font-size:12px;color:var(--soft);margin-top:6px">La foto se usa de fondo de la carpeta y queda guardada en tu lista de fondos.</div></div>
+    <div><div class="lbl">O crear un fondo con tus colores</div>
+      <div class="row"><label class="col">Color 1<input id="c1" type="color" value="#3a2468"></label><label class="col">Color 2<input id="c2" type="color" value="#0e0a1c"></label><button class="chip" id="edColor" type="button">Usar colores</button></div></div>
+    <button class="btn" id="edOk" type="button">Crear carpeta</button>
+  </div>
+</div>
+<div class="scrim" id="shAj" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajTit">
+    <div class="sh"><h2 id="ajTit">Ajustes</h2><button class="x" id="ajX" type="button" aria-label="Cerrar">✕</button></div>
+    <div><div class="lbl">Carpetas por fila</div><div class="chips" id="ajCols" role="group" aria-label="Columnas"></div></div>
+    <div><div class="lbl">Fondo de inicio</div><div class="chips" id="ajBg" role="group" aria-label="Fondo de inicio"></div></div>
+    <div class="opt"><span>Mostrar papeles dentro de las carpetas</span><button class="chip" id="ajPap" type="button"></button></div>
+    <button class="btn sec" id="ajFotoBg" type="button">Usar mi foto de fondo…</button>
+    <input type="file" id="ajFile" accept="image/*" hidden>
+    <button class="btn del" id="ajReset" type="button">Borrar todo y empezar de cero</button>
+  </div>
+</div>
+<div class="page" id="pg" hidden>
+  <div class="tp"><button class="chip" id="pgBack" type="button">‹ Carpetas</button><button class="chip" id="pgEd" type="button">Editar</button></div>
+  <div class="big" id="pgFold"></div>
+  <h1 id="pgNom"></h1>
+  <div class="empty">Esta carpeta está vacía.<br>Aquí irán tus notas, tareas y fotos.</div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var KEY="mis-carpetas-v1",FOTO_BG="fondo.jpg";
+  // ===== LISTA DE FONDOS: para agregar uno nuevo, suma una línea =====
+  var FONDOS=[
+    {id:"grafito",nombre:"Grafito",css:"linear-gradient(160deg,#34353b,#0d0d0f)"},
+    {id:"carbon",nombre:"Carbón",css:"linear-gradient(160deg,#1c1c1f,#050506)"},
+    {id:"noche",nombre:"Azul noche",css:"linear-gradient(160deg,#243a68,#070b18)"},
+    {id:"vino",nombre:"Vino",css:"linear-gradient(160deg,#5a2036,#12060b)"},
+    {id:"bosque",nombre:"Bosque",css:"linear-gradient(160deg,#1c4a39,#06100c)"},
+    {id:"violeta",nombre:"Violeta",css:"linear-gradient(160deg,#47298a,#0c0818)"},
+    {id:"ambar",nombre:"Ámbar",css:"linear-gradient(160deg,#6a4416,#130b03)"}
+  ];
+  var D={carpetas:[],custom:[],cols:0,pap:true,bg:"ciudad",bgFoto:null};
+  var edId=null,edTmp=null,curId=null,delOk=false;
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function guardar(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+  function cargar(){var ok=false;try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.carpetas)){D=o;ok=true}}}catch(e){}
+    if(!ok){var N=["Bayper","Marca y legal","Marketing","Compras","Ideas","Finanzas","Viajes","Salud","Casa","Trabajo","Fotos","Archivo"],F=["grafito","noche","vino","bosque","violeta","ambar","carbon"];
+      D={carpetas:N.map(function(n,i){return{id:uid()+i,nombre:n,fondo:F[i%F.length],notas:(i*5)%4}}),custom:[],cols:0,pap:true,bg:"ciudad",bgFoto:null};guardar()}
+    if(!Array.isArray(D.custom))D.custom=[]}
+  function fondoCss(id){var f=FONDOS.concat(D.custom).filter(function(x){return x.id===id})[0];return f?f.css:FONDOS[0].css}
+  function papeles(n){if(!D.pap)return"";var k=Math.max(1,Math.min(3,n||1)),h="";
+    var P=[{l:12,t:8,w:46,hh:62,r:-6},{l:38,t:10,w:34,hh:56,r:3},{l:56,t:12,w:30,hh:50,r:9}];
+    for(var i=0;i<k;i++){var q=P[i];h+='<span class="pp" style="left:'+q.l+'%;top:'+q.t+'%;width:'+q.w+'%;height:'+q.hh+'%;transform:rotate('+q.r+'deg)"><i></i><i></i><i></i></span>'}return h}
+  function carpetaHtml(c,fw){return '<div class="fold" style="--fondo:'+fondoCss(c.fondo)+';'+(fw?'--fw:'+fw+'px;':'')+'"><div class="bk"></div>'+papeles(c.notas)+'<div class="fr"></div><div class="tint"></div></div>'}
+  // ===== cuadrícula adaptativa: 3 columnas x 4 filas en el teléfono =====
+  function layout(){var W=$("grid").clientWidth||$("app").clientWidth-28,H=$("grid").clientHeight||innerHeight-100;
+    var cols=D.cols||(W<560?3:W<820?4:W<1000?5:6),rows=4;
+    var colW=W/cols,fwRow=((H-18-90)/rows-50)*300/230,fw=Math.max(54,Math.min(colW-6,fwRow,230));
+    var cellH=fw*230/300+44,gap=Math.max(12,Math.min(44,(H-18-90-rows*cellH)/(rows-1)));
+    $("grid").style.setProperty("--cols",cols);$("grid").style.setProperty("--gap",Math.round(gap)+"px");$("grid").style.setProperty("--fw",Math.round(fw)+"px")}
+  function dibujar(){var q=$("q").value.trim().toLowerCase(),list=D.carpetas.filter(function(c){return!q||c.nombre.toLowerCase().indexOf(q)>=0});
+    $("grid").innerHTML=list.length?list.map(function(c){return '<button class="cell" type="button" data-id="'+c.id+'" aria-label="Abrir '+esc(c.nombre)+'">'+carpetaHtml(c)+'<span class="lb">'+esc(c.nombre)+'</span></button>'}).join(""):'<p class="vacio">'+(q?"Ninguna carpeta se llama así.":"Todavía no hay carpetas. Pulsa + para crear la primera.")+'</p>';
+    layout();fondoInicio()}
+  function fondoInicio(){var u=D.bg==="negro"?"none":(D.bg==="foto"&&D.bgFoto?"url("+D.bgFoto+")":"url("+FOTO_BG+")");document.body.style.setProperty("--bg",D.bg==="negro"?"#0b0b0d":u+" center/cover no-repeat #0b0b0d")}
+  // ===== editor de carpeta =====
+  function abrirEditor(id){edId=id||null;var c=id?D.carpetas.filter(function(x){return x.id===id})[0]:null;edTmp=c?{nombre:c.nombre,fondo:c.fondo,notas:c.notas}:{nombre:"",fondo:FONDOS[Math.floor(Math.random()*FONDOS.length)].id,notas:2};
+    $("edTit").textContent=c?"Editar carpeta":"Nueva carpeta";$("edOk").textContent=c?"Guardar cambios":"Crear carpeta";$("edNombre").value=edTmp.nombre;$("shEd").hidden=false;pintarEd();setTimeout(function(){if(!c)$("edNombre").focus()},60)}
+  function pintarEd(){$("edPrev").innerHTML='<div style="display:flex;flex-direction:column;align-items:center;gap:8px">'+carpetaHtml({fondo:edTmp.fondo,notas:edTmp.notas},170)+'<b>'+esc(edTmp.nombre||"Sin nombre")+'</b></div>';
+    $("edFondos").innerHTML=FONDOS.concat(D.custom).map(function(f){return '<button class="sw" type="button" data-f="'+f.id+'" aria-label="'+esc(f.nombre)+'" aria-pressed="'+(edTmp.fondo===f.id)+'" style="background:'+f.css+';background-size:cover"></button>'}).join("")}
+  function hexA(h){return h}
+  $("edNombre").addEventListener("input",function(){edTmp.nombre=$("edNombre").value;pintarEd()});
+  $("edFondos").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){edTmp.fondo=b.dataset.f;pintarEd()}});
+  $("edColor").addEventListener("click",function(){var a=$("c1").value,b=$("c2").value,id="mio"+uid();D.custom.push({id:id,nombre:"Mis colores",css:"linear-gradient(160deg,"+a+","+b+")"});edTmp.fondo=id;pintarEd()});
+  $("edFoto").addEventListener("change",function(){var f=$("edFoto").files[0];$("edFoto").value="";if(!f)return;comprimir(f,420).then(function(u){var id="foto"+uid();D.custom.push({id:id,nombre:"Mi foto",css:"url("+u+") center/cover"});edTmp.fondo=id;pintarEd()})});
+  function comprimir(file,max){return new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL("image/jpeg",.72))};im.src=u})}
+  $("edOk").addEventListener("click",function(){var n=(edTmp.nombre||"").trim()||"Sin nombre";
+    if(edId){var c=D.carpetas.filter(function(x){return x.id===edId})[0];c.nombre=n;c.fondo=edTmp.fondo}else{D.carpetas.push({id:uid(),nombre:n,fondo:edTmp.fondo,notas:edTmp.notas});$("q").value=""}
+    guardar();$("shEd").hidden=true;dibujar();if(!$("pg").hidden)abrirPagina(edId)});
+  $("edX").addEventListener("click",function(){$("shEd").hidden=true});$("shEd").addEventListener("click",function(e){if(e.target===$("shEd"))$("shEd").hidden=true});
+  $("mas").addEventListener("click",function(){abrirEditor(null)});
+  // ===== página de una carpeta =====
+  function abrirPagina(id){var c=D.carpetas.filter(function(x){return x.id===id})[0];if(!c)return;curId=id;$("pgFold").innerHTML=carpetaHtml(c,200);$("pgNom").textContent=c.nombre;$("pg").hidden=false;$("app").setAttribute("inert","")}
+  function cerrarPagina(){$("pg").hidden=true;curId=null;$("app").removeAttribute("inert")}
+  $("grid").addEventListener("click",function(e){var b=e.target.closest("[data-id]");if(b)abrirPagina(b.dataset.id)});
+  $("pgBack").addEventListener("click",cerrarPagina);$("pgEd").addEventListener("click",function(){abrirEditor(curId)});
+  // ===== ajustes =====
+  function pintarAj(){$("ajCols").innerHTML=[[0,"Automático"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]].map(function(x){return '<button class="chip" type="button" data-c="'+x[0]+'" aria-pressed="'+(D.cols===x[0])+'">'+x[1]+'</button>'}).join("");
+    $("ajBg").innerHTML=[["ciudad","Ciudad"],["negro","Negro liso"]].concat(D.bgFoto?[["foto","Mi foto"]]:[]).map(function(x){return '<button class="chip" type="button" data-b="'+x[0]+'" aria-pressed="'+(D.bg===x[0])+'">'+x[1]+'</button>'}).join("");
+    $("ajPap").textContent=D.pap?"Sí":"No";$("ajPap").setAttribute("aria-pressed",D.pap)}
+  $("ajustes").addEventListener("click",function(){pintarAj();$("shAj").hidden=false});
+  $("ajX").addEventListener("click",function(){$("shAj").hidden=true});$("shAj").addEventListener("click",function(e){if(e.target===$("shAj"))$("shAj").hidden=true});
+  $("ajCols").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(b){D.cols=+b.dataset.c;guardar();pintarAj();dibujar()}});
+  $("ajBg").addEventListener("click",function(e){var b=e.target.closest("[data-b]");if(b){D.bg=b.dataset.b;guardar();pintarAj();fondoInicio()}});
+  $("ajPap").addEventListener("click",function(){D.pap=!D.pap;guardar();pintarAj();dibujar()});
+  $("ajFotoBg").addEventListener("click",function(){$("ajFile").click()});
+  $("ajFile").addEventListener("change",function(){var f=$("ajFile").files[0];$("ajFile").value="";if(!f)return;comprimir(f,900).then(function(u){D.bgFoto=u;D.bg="foto";guardar();pintarAj();fondoInicio()})});
+  $("ajReset").addEventListener("click",function(){var b=$("ajReset");if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="¿Seguro? Toca otra vez";setTimeout(function(){b.dataset.s="";b.textContent="Borrar todo y empezar de cero"},4000);return}
+    D={carpetas:[],custom:[],cols:0,pap:true,bg:"ciudad",bgFoto:null};guardar();b.dataset.s="";b.textContent="Borrar todo y empezar de cero";$("shAj").hidden=true;dibujar()});
+  $("q").addEventListener("input",dibujar);
+  window.addEventListener("resize",layout);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("shEd").hidden)$("shEd").hidden=true;else if(!$("shAj").hidden)$("shAj").hidden=true;else if(!$("pg").hidden)cerrarPagina()}});
+  cargar();dibujar();window.__D=function(){return D};window.__open=abrirPagina;
+})();
+</script>
+</html>
